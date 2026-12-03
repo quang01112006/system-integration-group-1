@@ -1,0 +1,193 @@
+{
+  "info": {
+    "_postman_id": "1e7bb447-f4d4-4f61-8139-164623e5844d",
+    "name": "finance",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49906941"
+  },
+  "item": [
+    {
+      "name": "Tra cứu học phí (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/B24DCCC001",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "B24DCCC001"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Lệch dữ liệu - Chưa có HP (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/B24DCCC015",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "B24DCCC015"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Đóng học phí hợp lệ (200)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"studentId\": \"B24DCCC001\", \"amount\": 5000000 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/pay",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "pay"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Đóng tiền âm  (400)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"studentId\": \"B24DCCC001\", \"amount\": -500000 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/pay",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "pay"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Đóng dư công nợ (400)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"studentId\": \"B24DCCC001\", \"amount\": 999999999 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/pay",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "pay"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Sai định dạng mã SV (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/abc123",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "abc123"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Đóng tiền SV chưa có HP (404)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"studentId\": \"B24DCCC015\", \"amount\": 1000000 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8001/api/tuition/pay",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8001",
+          "path": [
+            "api",
+            "tuition",
+            "pay"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
