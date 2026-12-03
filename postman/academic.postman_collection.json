@@ -1,0 +1,93 @@
+{
+  "info": {
+    "_postman_id": "69f903ca-bae1-467a-bef3-84aeb7330103",
+    "name": "academic",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49906941"
+  },
+  "item": [
+    {
+      "name": "Lấy danh sách SV (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "students"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Chi tiết SV hợp lệ (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/students/B24DCCC001",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "students",
+            "B24DCCC001"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Không tìm thấy SV (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/students/B24DCCC999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "students",
+            "B24DCCC999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Sai định dạng mã SV (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/students/abc123",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "api",
+            "students",
+            "abc123"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
