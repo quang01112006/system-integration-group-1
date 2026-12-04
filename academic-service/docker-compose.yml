@@ -1,0 +1,35 @@
+name: academic-service
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Tao file .env tu .env.example}
+      POSTGRES_USER: ${POSTGRES_USER:?Tao file .env tu .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Tao file .env tu .env.example}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?Tao file .env tu .env.example}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?Tao file .env tu .env.example}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Tao file .env tu .env.example}
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:?Tao file .env tu .env.example}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  pgadmin_data:
