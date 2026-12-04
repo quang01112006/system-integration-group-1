@@ -1,0 +1,422 @@
+{
+  "info": {
+    "name": "Academic Service — Tài liệu API (Khánh)",
+    "description": "# Academic API — Thông tin sinh viên\n\nAcademic Service thuộc bài tập Chủ đề 04: **Tích hợp ứng dụng thông qua REST API và cổng thông tin Portal**. Người phụ trách: **Khánh**.\n\nPortal gọi Academic API để lấy thông tin sinh viên và gọi Finance API độc lập để lấy học phí. Academic quản lý database riêng.\n\n## Thông tin kết nối\n\n| Mục | Giá trị |\n| --- | --- |\n| Base URL mặc định | `http://localhost:8000` |\n| Định dạng response | `application/json` |\n| Xác thực | No Auth |\n| Swagger UI | `http://localhost:8000/docs` |\n| Origin được phép gọi từ trình duyệt | `http://localhost:5173` |\n\nTrang tài liệu có thể xem online. Để gửi request đến `localhost:8000`, hãy chạy Academic Service trên máy của bạn và dùng Postman Desktop, hoặc Postman web cùng Desktop Agent.\n\n## Bắt đầu sử dụng\n\n1. Chạy PostgreSQL và backend theo `academic-service/README.md` trong repository.\n2. Trong collection **Variables**, giữ `baseUrl = http://localhost:8000` và `studentId = B24DCCC001`.\n3. Chọn một request rồi nhấn **Send**. Hai request đều dùng phương thức GET, không có request body.\n4. Mở các **Examples** của request để xem response đã lưu cho từng trường hợp. Có thể mở example và chọn **Try** để gửi chính request đó.\n\nCollection có hai request tương ứng hai endpoint nghiệp vụ và **7 response example được lấy từ API local thực tế**. Dữ liệu example là bản chụp tại thời điểm ghi nhận; nếu dữ liệu database thay đổi, response mới có thể khác về nội dung sinh viên.\n\n## Cấu trúc dữ liệu sinh viên\n\n| Trường | Kiểu | Ý nghĩa |\n| --- | --- | --- |\n| `studentId` | string | Mã sinh viên, ví dụ `B24DCCC001` |\n| `fullName` | string | Họ tên sinh viên |\n| `className` | string | Lớp học |\n| `major` | string | Ngành học |\n| `status` | string | `DANG_HOC`, `BAO_LUU` hoặc `DA_TOT_NGHIEP` |\n\nDatabase mẫu có 15 sinh viên từ `B24DCCC001` đến `B24DCCC015`. Backend chỉ seed khi bảng trống, giữ nguyên dữ liệu khi khởi động lại.\n\n## Quy tắc mã sinh viên và mã lỗi\n\nBackend bỏ khoảng trắng hai đầu và chuyển mã sang chữ hoa trước khi kiểm tra regex `^B\\d{2}[A-Z]{4}\\d{3}$`.\n\n| HTTP status | Khi nào trả về |\n| --- | --- |\n| `200 OK` | Lấy danh sách hoặc tìm thấy sinh viên |\n| `400 Bad Request` | Mã sinh viên sai định dạng |\n| `404 Not Found` | Mã đúng định dạng nhưng không có trong database |\n\nLỗi luôn có hai trường `statusCode` (number) và `message` (string). Thông báo lỗi được giữ nguyên theo hợp đồng API của nhóm.\n\n## Các trường hợp kiểm thử trong Examples\n\n| Request | HTTP status mong đợi |\n| --- | --- |\n| `GET /api/students` | `200`, mảng trực tiếp, mặc định đủ 15 sinh viên và mã tăng dần |\n| `GET /api/students/B24DCCC001` | `200` |\n| `GET /api/students/b24dccc001` | `200`, trả mã đã chuẩn hóa `B24DCCC001` |\n| `GET /api/students/%20B24DCCC001%20` | `200`, bỏ khoảng trắng hai đầu |\n| `GET /api/students/abc123` | `400` |\n| `GET /api/students/B24DCCC999` | `404` trên dữ liệu mẫu |\n| `GET /api/students/B24DCCC015` | `200` |\n\n`B24DCCC015` bắt buộc có trong Academic. Theo hợp đồng nhóm, Finance không seed hồ sơ học phí cho mã này: khi ghép Portal, Academic trả `200` và Finance dự kiến trả `404`. Collection này chỉ gọi Academic.\n\n## CORS và kiểm tra kết nối\n\nCác request có header `Origin: http://localhost:5173`. Kiểm tra response header có `Access-Control-Allow-Origin: http://localhost:5173`, kể cả response `400` và `404`. Postman không thực thi chính sách CORS như trình duyệt; kiểm tra từ Portal là bước xác nhận tích hợp trong trình duyệt.\n\nNếu không kết nối được, kiểm tra backend đang chạy trên port `8000`, PostgreSQL sẵn sàng và biến `baseUrl` đúng. Khi backend dừng, client có thể báo lỗi kết nối hoặc timeout và không nhận được HTTP response. Trường hợp này khác với response `404` khi API đang hoạt động.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "Địa chỉ Academic Service đang chạy local."
+    },
+    {
+      "key": "studentId",
+      "value": "B24DCCC001",
+      "type": "string",
+      "description": "Mã sinh viên dùng cho request chi tiết; có thể đổi để thử các trường hợp trong tài liệu."
+    }
+  ],
+  "item": [
+    {
+      "name": "Lấy danh sách sinh viên",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173",
+            "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students"
+          ]
+        },
+        "description": "Lấy toàn bộ sinh viên từ Academic Service.\n\n- Không có query parameter hoặc request body.\n- Thành công trả `200 OK` với **mảng JSON trực tiếp** gồm các object sinh viên.\n- Danh sách sắp xếp theo `studentId` tăng dần.\n- Database vừa seed có 15 sinh viên; API trả dữ liệu hiện có trong database.\n\nChọn example **200 — Danh sách 15 sinh viên** để xem đầy đủ response thực tế."
+      },
+      "response": [
+        {
+          "name": "200 — Danh sách 15 sinh viên",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "[\n  {\n    \"studentId\": \"B24DCCC001\",\n    \"fullName\": \"Nguyễn Văn An\",\n    \"className\": \"D24CQCC01-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC002\",\n    \"fullName\": \"Trần Thị Bình\",\n    \"className\": \"D24CQCC02-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC003\",\n    \"fullName\": \"Lê Hoàng Cường\",\n    \"className\": \"D24CQCC03-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC004\",\n    \"fullName\": \"Phạm Minh Dũng\",\n    \"className\": \"D24CQCC01-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"BAO_LUU\"\n  },\n  {\n    \"studentId\": \"B24DCCC005\",\n    \"fullName\": \"Hoàng Thị Hạnh\",\n    \"className\": \"D24CQCC02-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DA_TOT_NGHIEP\"\n  },\n  {\n    \"studentId\": \"B24DCCC006\",\n    \"fullName\": \"Vũ Quốc Hùng\",\n    \"className\": \"D24CQCC03-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC007\",\n    \"fullName\": \"Đặng Thu Hương\",\n    \"className\": \"D24CQCC01-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC008\",\n    \"fullName\": \"Bùi Quang Khải\",\n    \"className\": \"D24CQCC02-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC009\",\n    \"fullName\": \"Đỗ Thị Lan\",\n    \"className\": \"D24CQCC03-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"BAO_LUU\"\n  },\n  {\n    \"studentId\": \"B24DCCC010\",\n    \"fullName\": \"Ngô Đức Minh\",\n    \"className\": \"D24CQCC01-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"DA_TOT_NGHIEP\"\n  },\n  {\n    \"studentId\": \"B24DCCC011\",\n    \"fullName\": \"Dương Ngọc Nam\",\n    \"className\": \"D24CQCC02-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC012\",\n    \"fullName\": \"Lý Thị Oanh\",\n    \"className\": \"D24CQCC03-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC013\",\n    \"fullName\": \"Phan Tuấn Phong\",\n    \"className\": \"D24CQCC01-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DANG_HOC\"\n  },\n  {\n    \"studentId\": \"B24DCCC014\",\n    \"fullName\": \"Trịnh Thanh Quân\",\n    \"className\": \"D24CQCC02-B\",\n    \"major\": \"An toàn thông tin\",\n    \"status\": \"BAO_LUU\"\n  },\n  {\n    \"studentId\": \"B24DCCC015\",\n    \"fullName\": \"Nguyễn Văn Oánh\",\n    \"className\": \"D24CQCC03-B\",\n    \"major\": \"Công nghệ thông tin\",\n    \"status\": \"DA_TOT_NGHIEP\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "Lấy thông tin sinh viên theo mã",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173",
+            "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/students/:student_id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "students",
+            ":student_id"
+          ],
+          "variable": [
+            {
+              "key": "student_id",
+              "value": "{{studentId}}",
+              "description": "Mã sinh viên cần tra cứu; sử dụng biến collection studentId."
+            }
+          ]
+        },
+        "description": "Tra cứu thông tin một sinh viên theo mã trên đường dẫn.\n\n| Path parameter | Kiểu | Bắt buộc | Mô tả |\n| --- | --- | --- | --- |\n| `student_id` | string | Có | Mã sinh viên; mặc định lấy từ biến collection `studentId` |\n\n## Chuẩn hóa và validation\n\nBackend xử lý `student_id.strip().upper()` rồi kiểm tra regex `^B\\d{2}[A-Z]{4}\\d{3}$`. Ví dụ `b24dccc001` và `%20B24DCCC001%20` đều được chuẩn hóa thành `B24DCCC001`. `%20` là khoảng trắng được mã hóa trong URL.\n\n## Response\n\n- `200 OK`: một object sinh viên, gồm `studentId`, `fullName`, `className`, `major`, `status`.\n- `400 Bad Request`: `{\"statusCode\": 400, \"message\": \"Ma sinh vien khong hop le\"}`.\n- `404 Not Found`: `{\"statusCode\": 404, \"message\": \"Khong tim thay du lieu sinh vien\"}`.\n\nĐổi biến collection `studentId` để thử mã khác, hoặc mở một trong sáu **Examples** và chọn **Try**. Để thử khoảng trắng, dùng giá trị `%20B24DCCC001%20`.\n\nExample `B24DCCC015` phục vụ kịch bản Academic có sinh viên trong khi Finance không có hồ sơ học phí theo seed của nhóm."
+      },
+      "response": [
+        {
+          "name": "200 — Sinh viên B24DCCC001",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/B24DCCC001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "B24DCCC001"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"studentId\": \"B24DCCC001\",\n  \"fullName\": \"Nguyễn Văn An\",\n  \"className\": \"D24CQCC01-B\",\n  \"major\": \"Công nghệ thông tin\",\n  \"status\": \"DANG_HOC\"\n}"
+        },
+        {
+          "name": "200 — Chuẩn hóa chữ thường",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/b24dccc001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "b24dccc001"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"studentId\": \"B24DCCC001\",\n  \"fullName\": \"Nguyễn Văn An\",\n  \"className\": \"D24CQCC01-B\",\n  \"major\": \"Công nghệ thông tin\",\n  \"status\": \"DANG_HOC\"\n}"
+        },
+        {
+          "name": "200 — Bỏ khoảng trắng hai đầu",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/%20B24DCCC001%20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "%20B24DCCC001%20"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"studentId\": \"B24DCCC001\",\n  \"fullName\": \"Nguyễn Văn An\",\n  \"className\": \"D24CQCC01-B\",\n  \"major\": \"Công nghệ thông tin\",\n  \"status\": \"DANG_HOC\"\n}"
+        },
+        {
+          "name": "400 — Mã sinh viên sai định dạng",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/abc123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "abc123"
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"statusCode\": 400,\n  \"message\": \"Ma sinh vien khong hop le\"\n}"
+        },
+        {
+          "name": "404 — Mã hợp lệ nhưng không tồn tại",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/B24DCCC999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "B24DCCC999"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"statusCode\": 404,\n  \"message\": \"Khong tim thay du lieu sinh vien\"\n}"
+        },
+        {
+          "name": "200 — B24DCCC015 dùng kiểm thử lệch dữ liệu",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173",
+                "description": "Mô phỏng origin của Portal để xem header CORS trong response."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/B24DCCC015",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "B24DCCC015"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "content-type",
+              "value": "application/json"
+            },
+            {
+              "key": "access-control-allow-origin",
+              "value": "http://localhost:5173"
+            },
+            {
+              "key": "vary",
+              "value": "Origin"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"studentId\": \"B24DCCC015\",\n  \"fullName\": \"Nguyễn Văn Oánh\",\n  \"className\": \"D24CQCC03-B\",\n  \"major\": \"Công nghệ thông tin\",\n  \"status\": \"DA_TOT_NGHIEP\"\n}"
+        }
+      ]
+    }
+  ]
+}

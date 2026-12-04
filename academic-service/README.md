@@ -17,7 +17,7 @@ academic-service/
 ├── docker-compose.yml   # Chỉ PostgreSQL và pgAdmin
 ├── .env.example
 ├── README.md
-└── docs/                # Tài liệu đề bài và Kickoff đã có sẵn
+└── docs/                # Đề bài, Kickoff và collection tài liệu Postman
 ```
 
 ## 1. Tạo cấu hình
@@ -163,7 +163,26 @@ Không tìm thấy trả chính xác:
 
 Có thể chạy từng request trong Swagger hoặc import
 `postman/academic.postman_collection.json` từ repository vào Postman.
-Ví dụ bằng curl (PowerShell dùng `curl.exe`):
+
+### Tài liệu Postman online
+
+Import [docs/academic.postman_collection.json](docs/academic.postman_collection.json)
+để có collection **Academic Service — Tài liệu API (Khánh)**. Bản này có mô tả
+tiếng Việt, hai request và 7 response example lấy từ API local thực tế.
+Trong **Variables**, `baseUrl` mặc định là `http://localhost:8000`, `studentId`
+mặc định là `B24DCCC001`. Mở các **Examples** để xem kết quả đã lưu; chọn **Try**
+để gửi lại request của một example khi backend đang chạy.
+
+Để tạo link `documenter.getpostman.com`, chọn collection → **Overview → View
+complete documentation → Publish docs → Postman**, xem trước rồi chọn **Publish**.
+Thực hiện bước này trong tài khoản Postman có quyền sửa collection.
+[Hướng dẫn xuất bản của Postman](https://learning.postman.com/docs/publishing-your-api/publishing-your-docs).
+Trang tài liệu được công khai; API vẫn chạy tại `localhost:8000` trên máy người
+gửi request. Khi dùng Postman web để gọi localhost, chọn Desktop Agent.
+
+### Gọi API bằng curl
+
+Trên PowerShell, dùng `curl.exe`:
 
 ```bash
 curl -i http://localhost:8000/api/students
