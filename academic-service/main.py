@@ -23,7 +23,8 @@ SELECT_STUDENTS = """
 
 def get_connection():
     return psycopg.connect(
-        host="localhost",
+        # host="localhost",
+        host="127.0.0.1",
         port=os.environ["POSTGRES_PORT"],
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
