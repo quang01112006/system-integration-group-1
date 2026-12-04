@@ -27,12 +27,12 @@ export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 const academicClient = axios.create({
   baseURL: ACADEMIC_API_URL,
-  timeout: 3000,
+  timeout: 5000,
 });
 
 const financeClient = axios.create({
   baseURL: FINANCE_API_URL,
-  timeout: 3000,
+  timeout: 5000,
 });
 
 function extractErrorMessage(payload?: ApiErrorPayload): string | undefined {
@@ -56,7 +56,7 @@ function mapAxiosError<T>(err: unknown, serviceName: string): ServiceResult<T> {
     return {
       status: 'unavailable',
       errorMessage:
-        'Hệ thống tạm thời gián đoạn hoặc vượt quá thời gian chờ (3s). Vui lòng thử lại sau.',
+        'Hệ thống tạm thời gián đoạn hoặc vượt quá thời gian chờ (5s). Vui lòng thử lại sau.',
     };
   }
 
@@ -94,15 +94,17 @@ function mapAxiosError<T>(err: unknown, serviceName: string): ServiceResult<T> {
   };
 }
 
-export async function fetchStudentsList(): Promise<Student[]> {
+export async function fetchStudentsList(): Promise<Student[] | null> {
   if (USE_MOCK) {
     return MOCK_STUDENTS;
   }
   try {
-    const res = await academicClient.get<Student[]>('/api/students');
+    const res = await academicClient.get<Student[]>('/api/students', {
+      timeout: 8000,
+    });
     return Array.isArray(res.data) ? res.data : [];
   } catch {
-    return [];
+    return null;
   }
 }
 

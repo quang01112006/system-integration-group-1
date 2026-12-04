@@ -41,10 +41,21 @@ export default function App() {
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     setListLoading(true);
     fetchStudentsList()
-      .then((list) => setStudentsList(list))
-      .finally(() => setListLoading(false));
+      .then((list) => {
+        if (!cancelled && list !== null) {
+          setStudentsList(list);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setListLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const resetSearchResults = () => {
