@@ -90,7 +90,8 @@ function mapAxiosError<T>(err: unknown, serviceName: string): ServiceResult<T> {
   return {
     status: 'error',
     httpStatus,
-    errorMessage: serverMessage || `Lỗi hệ thống ${serviceName} (${httpStatus}).`,
+    errorMessage:
+      serverMessage || 'Không thể xử lý yêu cầu vào lúc này. Vui lòng thử lại sau.',
   };
 }
 

@@ -65,18 +65,13 @@ export function AcademicCard({ loading, searchedId, result }: AcademicCardProps)
       );
     }
 
-    const alertType = result.status === 'error' ? 'error' : 'warning';
-
     return (
       <Alert
-        type={alertType}
+        type="error"
         showIcon
-        title={
-          result.httpStatus
-            ? `Lỗi HTTP ${result.httpStatus}`
-            : 'Lỗi hệ thống Đào tạo'
-        }
+        title="Dịch vụ Đào tạo đang gặp sự cố"
         description={result.errorMessage}
+        action={<Tag color="red">HTTP {result.httpStatus ?? 500}</Tag>}
       />
     );
   };

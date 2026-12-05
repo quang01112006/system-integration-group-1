@@ -167,18 +167,13 @@ export function FinanceCard({
       );
     }
 
-    const alertType = result.status === 'error' ? 'error' : 'warning';
-
     return (
       <Alert
-        type={alertType}
+        type="error"
         showIcon
-        title={
-          result.httpStatus
-            ? `Lỗi HTTP ${result.httpStatus}`
-            : 'Lỗi hệ thống Tài chính'
-        }
+        title="Dịch vụ Tài chính đang gặp sự cố"
         description={result.errorMessage}
+        action={<Tag color="red">HTTP {result.httpStatus ?? 500}</Tag>}
       />
     );
   };
