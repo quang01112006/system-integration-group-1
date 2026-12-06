@@ -97,7 +97,7 @@ export function FinanceCard({
           {t.remainingDebt > 0 ? (
             <Card
               size="small"
-              title="Thanh toán học phí (POST /api/tuition/pay)"
+              title="Thanh toán học phí"
               style={{ background: '#fafafa' }}
             >
               <Space direction="vertical" size="small" style={{ width: '100%' }}>
@@ -180,8 +180,7 @@ export function FinanceCard({
 
   return (
     <Card
-      title="2. Thông tin Học phí (Finance)"
-      extra={<Tag color="purple">:8001</Tag>}
+      title="Thông tin học phí"
       style={{ height: '100%' }}
       styles={{ body: { minHeight: 180 } }}
     >

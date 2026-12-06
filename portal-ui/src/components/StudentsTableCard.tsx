@@ -54,8 +54,12 @@ export function StudentsTableCard({
 }: StudentsTableCardProps) {
   return (
     <Card
-      title="Danh sách sinh viên (GET /api/students)"
-      extra={<Text type="secondary">Bấm vào 1 dòng để tra cứu nhanh</Text>}
+      title="Danh sách sinh viên"
+      extra={
+        <Text type="secondary">
+          Tổng: <Text strong>{students.length}</Text> sinh viên
+        </Text>
+      }
     >
       <Table<Student>
         rowKey="studentId"

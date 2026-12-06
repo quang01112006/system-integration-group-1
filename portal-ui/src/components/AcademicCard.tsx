@@ -78,8 +78,7 @@ export function AcademicCard({ loading, searchedId, result }: AcademicCardProps)
 
   return (
     <Card
-      title="1. Thông tin Hành chính / Đào tạo (Academic)"
-      extra={<Tag color="blue">:8000</Tag>}
+      title="Thông tin sinh viên"
       style={{ height: '100%' }}
       styles={{ body: { minHeight: 180 } }}
     >

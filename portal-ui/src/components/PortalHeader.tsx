@@ -34,9 +34,11 @@ export function PortalHeader() {
           Portal PTIT
         </Title>
       </div>
-      <Tag color={USE_MOCK ? 'gold' : 'red'} style={{ margin: 0, fontWeight: 600 }}>
-        {USE_MOCK ? 'MOCK MODE' : 'LIVE API (:8000 & :8001)'}
-      </Tag>
+      {USE_MOCK && (
+        <Tag color="gold" style={{ margin: 0, fontWeight: 600 }}>
+          MOCK MODE
+        </Tag>
+      )}
     </Header>
   );
 }
