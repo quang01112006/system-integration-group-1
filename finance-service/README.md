@@ -1,6 +1,6 @@
 ﻿# Finance Service (Port 8001)
 
-Dich vu quan ly va thanh toan hoc phi thuoc du an Tich hop he thong (Nhom 1).
+Dich vu quan ly va thanh toan hoc phi thuoc du an Tich hop he thong (Nhom 1) su dung MySQL Database.
 
 ## Huong dan cai dat & Khoi chay
 
