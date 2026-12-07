@@ -1,4 +1,4 @@
-﻿const mysql = require('mysql2/promise');
+const mysql = require('mysql2/promise');
 require('dotenv').config();
 
 const DB_HOST = process.env.DB_HOST || 'localhost';
@@ -32,7 +32,8 @@ async function initDB() {
       host: DB_HOST,
       port: DB_PORT,
       user: DB_USER,
-      password: DB_PASSWORD
+      password: DB_PASSWORD,
+      allowPublicKeyRetrieval: true
     });
     await rootConnection.query("CREATE DATABASE IF NOT EXISTS `" + DB_NAME + "`;");
     await rootConnection.end();
@@ -43,6 +44,7 @@ async function initDB() {
       user: DB_USER,
       password: DB_PASSWORD,
       database: DB_NAME,
+      allowPublicKeyRetrieval: true,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0
