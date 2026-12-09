@@ -1,75 +1,88 @@
 # Hệ thống Tích hợp Thông tin Sinh viên (RIPT1305 - Chủ đề 04)
 
 **Đề tài:** Tích hợp ứng dụng thông qua REST API và cổng thông tin Portal  
-**Mô hình triển khai:** Chạy cục bộ (`localhost`) trên 1 máy duy nhất khi demo, gồm 3 dịch vụ độc lập.
+**Học phần:** Nhập môn Tích hợp Hệ thống (`RIPT1305-20261-02`) — **Nhóm 01**  
+**Mô hình triển khai:** Chạy cục bộ (`localhost`) gồm 3 dịch vụ độc lập giao tiếp qua RESTful API (JSON).
 
 ---
 
-## 1. Nguyên tắc "Mở công nghệ — Chốt giao tiếp"
+## 1. Kiến trúc & Công nghệ sử dụng
 
-* **Tự do chọn công nghệ bên trong:** Thành viên được tự do chọn ngôn ngữ, framework (NestJS, Express, FastAPI, Spring Boot, React, Vue, HTML/JS...) và cách lưu trữ dữ liệu (MongoDB, PostgreSQL, MySQL, SQLite, JSON/In-memory...) phù hợp nhất với mình.
-* **Chốt cứng phần giao tiếp bên ngoài (để ghép không lỗi):**
-  1. **Đúng Port quy định:** `academic-service` (`8000`), `finance-service` (`8001`), `portal-ui` (`5173`).
-  2. **Đúng API Contract:** URL, HTTP Method, JSON (`camelCase`) và mã lỗi (`200`, `400`, `404`) phải khớp 100% mục 3 bên dưới.
-  3. **Bật CORS:** Cả 2 Backend bắt buộc bật CORS để Portal (`http://localhost:5173`) gọi sang không bị trình duyệt chặn.
-  4. **Dữ liệu độc lập:** `academic-service` và `finance-service` dùng 2 nguồn dữ liệu tách biệt hoàn toàn — **tuyệt đối không truy cập chéo DB của nhau**.
-  5. **Tự đóng gói cách chạy:** Vì mỗi người có thể dùng công nghệ khác nhau, mỗi thư mục con **phải có `README.md` (hoặc ghi rõ lệnh cài & chạy)** và `.env.example` (nếu dùng biến môi trường) để thành viên khác pull về chạy lên được ngay.
+| Thành phần            | Thư mục             |  Cổng   | Công nghệ & Cơ sở dữ liệu                                                           |
+| :-------------------- | :------------------ | :-----: | :---------------------------------------------------------------------------------- |
+| **Student Portal UI** | `portal-ui/`        | `:5173` | React 19, TypeScript, Vite, Ant Design 6, Axios                                     |
+| **Academic Service**  | `academic-service/` | `:8000` | Python 3.12+, FastAPI, Psycopg 3, PostgreSQL 17 (`academic_db` trên Docker `:5433`) |
+| **Finance Service**   | `finance-service/`  | `:8001` | Node.js, Express, `mysql2`, MySQL 8 (`finance_db` trên `:3306`)                     |
+
+**Nguyên tắc tích hợp:**
+
+- **Độc lập dữ liệu:** `academic_db` và `finance_db` hoàn toàn tách biệt, tuyệt đối không truy vấn chéo DB.
+- **Chịu lỗi từng phần (Partial Failure):** Portal gọi song song 2 Backend bằng `Promise.allSettled`. Khi một dịch vụ trả `404`/`400`/`500` hoặc bị tắt (`NETWORK_ERROR` / timeout), thẻ còn lại vẫn hiển thị dữ liệu bình thường.
+- **CORS:** Cả 2 Backend cấu hình cho phép origin `http://localhost:5173`.
 
 ---
 
-## 2. Cấu trúc Repository & Quy tắc Git
+## 2. Cấu trúc Repository
 
 ```text
 system-integration-group-1/
-├── academic-service/     # Backend 1 - Port 8000
-├── finance-service/      # Backend 2 - Port 8001
-├── portal-ui/            # Frontend Portal - Port 5173
-├── postman/              # File export Postman Collection (.json)
-├── docs/                 # Sơ đồ, báo cáo, bằng chứng kiểm thử
-├── .gitignore
+├── academic-service/          # Backend Đào tạo (FastAPI + PostgreSQL 17, port 8000)
+│   ├── docs/
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   └── README.md
+├── finance-service/           # Backend Tài chính (Express + MySQL 8, port 8001)
+│   ├── src/
+│   │   ├── db.js
+│   │   └── index.js
+│   ├── package.json
+│   ├── .env.example
+│   └── README.md
+├── portal-ui/                 # Frontend Cổng thông tin Portal (React + TS, port 5173)
+│   ├── src/
+│   │   ├── components/
+│   │   ├── constants/
+│   │   ├── services/
+│   │   ├── types/
+│   │   └── App.tsx
+│   ├── package.json
+│   ├── .env.example
+│   └── README.md
+├── postman/                   # Bộ Postman Collection kiểm thử
+│   ├── academic.postman_collection.json
+│   └── finance.postman_collection.json
 └── README.md
 ```
-
-### Quy tắc Git cho thành viên
-1. **Clone repo & tạo nhánh riêng:**
-   ```bash
-   git clone https://github.com/quang01112006/system-integration-group-1.git
-   cd system-integration-group-1
-   git checkout -b feat/academic   # hoặc feat/finance, feat/portal
-   ```
-2. **`cd` vào đúng thư mục của mình để khởi tạo & code:**
-   * Chỉ thao tác và commit code trong đúng thư mục được phân công (`academic-service/`, `finance-service/`, hoặc `portal-ui/`).
-   * Khi khởi tạo project mới bên trong thư mục con, xóa file `.gitkeep` và **kiểm tra nếu có thư mục `.git` ẩn bên trong thư mục con thì xóa đi** trước khi push lên repo chung (tránh lỗi Git Submodule):
-     * PowerShell: `Remove-Item -Recurse -Force .git -ErrorAction SilentlyContinue`
-     * Git Bash: `rm -rf .git`
-3. **Không commit** thư mục thư viện/build (`node_modules/`, `dist/`, `venv/`, `target/`, `.env`). Tạo file `.env.example` mẫu nếu service có dùng biến môi trường.
 
 ---
 
 ## 3. Hợp đồng giao tiếp API (API Contract)
 
-* **Chuẩn giao tiếp:** RESTful API, định dạng JSON, đặt tên trường theo kiểu `camelCase`.
-* **Validation `studentId`:** Hợp lệ theo Regex **`^B\d{2}[A-Z]{4}\d{3}$`** (ví dụ: `B24DCCC001`). Cả FE và BE tự động `.trim().toUpperCase()` trước khi kiểm tra (gõ `b24dccc001` vẫn nhận bình thường). Sai định dạng trả về `400`; đúng định dạng nhưng không có dữ liệu trả về `404`.
+- **Chuẩn giao tiếp:** RESTful API, định dạng JSON (`camelCase`).
+- **Validation `studentId`:** Regex `^B\d{2}[A-Z]{4}\d{3}$` (ví dụ: `B24DCCC001`), tự động `.trim().toUpperCase()`. Sai định dạng trả về `400`; đúng định dạng nhưng không có dữ liệu trả về `404`.
 
 ### A. Academic Service (`http://localhost:8000`)
 
-1. **`GET /api/students`** — Lấy danh sách toàn bộ sinh viên (`200 OK`)
-   * Trả về **mảng JSON trực tiếp** `[ { ... }, { ... } ]` (không bọc trong `{ data: [...] }`).
-2. **`GET /api/students/:id`** — Lấy thông tin chi tiết 1 sinh viên (`200 OK`)
+1. **`GET /api/students`** — Lấy danh sách toàn bộ sinh viên (`200 OK`, trả về mảng JSON trực tiếp `[ ... ]`).
+2. **`GET /api/students/:id`** — Lấy thông tin chi tiết 1 sinh viên (`200 OK`, `400`, `404`):
    ```json
    {
      "studentId": "B24DCCC001",
-     "fullName": "Nguyen Van A",
+     "fullName": "Nguyễn Văn An",
      "className": "D24CQCC01-B",
-     "major": "Cong nghe thong tin",
+     "major": "Công nghệ Thông tin",
      "status": "DANG_HOC"
    }
    ```
-   * Giá trị `status`: `"DANG_HOC"` | `"BAO_LUU"` | `"DA_TOT_NGHIEP"`
+
+   - `status`: `"DANG_HOC"` | `"BAO_LUU"` | `"DA_TOT_NGHIEP"`
 
 ### B. Finance Service (`http://localhost:8001`)
 
-3. **`GET /api/tuition/:studentId`** — Lấy thông tin học phí của 1 sinh viên (`200 OK`)
+3. **`GET /api/tuition/:studentId`** — Lấy thông tin học phí của 1 sinh viên (`200 OK`, `400`, `404`):
+
    ```json
    {
      "studentId": "B24DCCC001",
@@ -80,54 +93,85 @@ system-integration-group-1/
      "paymentStatus": "CHUA_HOAN_THANH"
    }
    ```
-   * Giá trị `paymentStatus`: `"CHUA_HOAN_THANH"` | `"DA_HOAN_THANH"`
 
-4. **`POST /api/tuition/pay`** — Đóng học phí (`200 OK`)
-   * Cấu hình response trả về mã **`200 OK`** (lưu ý nếu dùng NestJS `@Post()` mặc định trả `201`, cần thêm `@HttpCode(200)`).
-   * **Request Body:**
+   - `paymentStatus`: `"CHUA_HOAN_THANH"` | `"DA_HOAN_THANH"`
+
+4. **`POST /api/tuition/pay`** — Đóng học phí (`200 OK`, `400`, `404`):
+   - **Request Body:**
      ```json
      {
        "studentId": "B24DCCC001",
        "amount": 5000000
      }
      ```
-   * **Validate & Mã lỗi:**
-     * `studentId` sai định dạng $\rightarrow$ **`400 Bad Request`**.
-     * `studentId` đúng định dạng nhưng chưa có hồ sơ học phí (vd `B24DCCC015`, `B24DCCC999`) $\rightarrow$ **`404 Not Found`**.
-     * `amount <= 0`, không phải số, đã đóng đủ (`remainingDebt === 0`), hoặc đóng vượt nợ (`amount > remainingDebt`) $\rightarrow$ **`400 Bad Request`**.
-   * **Cập nhật khi hợp lệ:** Cộng `amount` vào `paidAmount`, trừ `remainingDebt`; nếu `remainingDebt === 0` thì đổi `paymentStatus` thành `"DA_HOAN_THANH"`.
-   * **Response (`200 OK`):** Trả về object học phí đã cập nhật (cùng cấu trúc với `GET /api/tuition/:studentId`).
+   - Trả về `400` nếu `studentId` sai định dạng, `amount <= 0`, đã hoàn thành học phí hoặc đóng vượt `remainingDebt`. Trả về `404` nếu chưa có hồ sơ học phí.
 
-### C. Quy ước Mã lỗi & Dữ liệu mẫu dùng chung
+### C. Định dạng lỗi & Dữ liệu mẫu (Seed Data)
 
-* **Format trả lỗi chung của cả 2 Backend (`400 Bad Request` / `404 Not Found`):**
+- **Format lỗi chung (`400` / `404`):**
   ```json
   {
     "statusCode": 404,
     "message": "Khong tim thay du lieu sinh vien"
   }
   ```
-* **Dữ liệu giả lập (Seed Data):**
-  * `academic-service`: Có sẵn **15 sinh viên** từ `B24DCCC001` đến `B24DCCC015`.
-  * `finance-service`: Có sẵn **14 bản ghi học phí** từ `B24DCCC001` đến `B24DCCC014` (**cố tình bỏ trống `B24DCCC015`** bên Finance để test kịch bản lệch dữ liệu: `200` ở Academic nhưng `404` ở Finance).
-  * **Seed an toàn:** Chỉ nạp dữ liệu mẫu nếu DB/collection đang trống (không ghi đè làm mất dữ liệu thanh toán khi restart service).
+- **Seed Data (Idempotent — chỉ nạp khi bảng trống):**
+  - `academic_db`: 15 sinh viên từ `B24DCCC001` đến `B24DCCC015`.
+  - `finance_db`: 14 bản ghi từ `B24DCCC001` đến `B24DCCC014` (**cố tình bỏ trống `B24DCCC015`** để kiểm thử tình huống lệch dữ liệu giữa hai dịch vụ).
 
 ---
 
-## 4. Phân công công việc Kỹ thuật (Giai đoạn 1 — Code & Demo)
+## 4. Phân công thực hiện
 
-| Hạng mục | Thành phần & Port | Chi tiết đầu việc kỹ thuật | Người phụ trách |
-| :--- | :--- | :--- | :---: |
-| **1. Academic API** | `academic-service/`<br>(`localhost:8000`) | • Khởi tạo project độc lập (tự chọn stack/DB), bật CORS, fix cứng port `8000`.<br>• Tạo data mẫu 15 SV (`B24DCCC001` – `B24DCCC015`).<br>• Viết 2 API `GET /api/students` và `GET /api/students/:id`.<br>• Bắt lỗi định dạng (`400`) và không tìm thấy (`404`).<br>• Ghi rõ lệnh cài & chạy vào `academic-service/README.md`. | *(Điền tên)* |
-| **2. Finance API** | `finance-service/`<br>(`localhost:8001`) | • Khởi tạo project độc lập (tự chọn stack/DB), bật CORS, fix cứng port `8001`.<br>• Tạo data học phí tách biệt cho 14 SV (`B24DCCC001` – `B24DCCC014`).<br>• Viết 2 API `GET /api/tuition/:studentId` và `POST /api/tuition/pay`.<br>• Bắt lỗi số tiền/hết nợ/mã SV (`400`) và không tìm thấy (`404`).<br>• Ghi rõ lệnh cài & chạy vào `finance-service/README.md`. | *(Điền tên)* |
-| **3. Portal UI & Kiểm thử** | `portal-ui/`<br>(`localhost:5173`) | • Dựng giao diện web (tự chọn framework/thư viện) tra cứu theo mã SV + nút đóng học phí (nên cấu hình URL 2 API qua `.env`).<br>• Gọi 2 API độc lập nhau (dùng `fetch`, `axios`... tùy chọn), đặt timeout khoảng 3 giây để UI không bị treo khi 1 backend không phản hồi.<br>• Xử lý lỗi từng phần mượt mà: khi 1 BE trả `404` hoặc tắt/timeout, dữ liệu từ BE còn lại vẫn hiển thị bình thường.<br>• Tạo bộ test Postman Collection lưu vào `postman/` đủ các case (`200`, `400`, `404`, tắt 1 service/timeout).<br>• Ghi rõ lệnh cài & chạy vào `portal-ui/README.md`. | *(Điền tên)* |
+| Thành viên                           | Mã sinh viên | Phụ trách                                                                                                      |
+| :----------------------------------- | :----------: | :------------------------------------------------------------------------------------------------------------- |
+| **Nguyễn Cao Quảng** _(Nhóm trưởng)_ | `B24DCCC237` | Thiết kế kiến trúc & API Contract, quản lý mã nguồn, xây dựng `portal-ui`, kiểm thử Postman & tổng hợp báo cáo |
+| **Phạm Nam Khánh**                   | `B24DCCC162` | Xây dựng `academic-service` (FastAPI) và cơ sở dữ liệu `academic_db` (PostgreSQL 17)                           |
+| **Dương Quang Thành**                | `B24DCCC250` | Xây dựng `finance-service` (Express) và cơ sở dữ liệu `finance_db` (MySQL 8)                                   |
 
 ---
 
-## 5. Hướng dẫn chạy lại Demo (Tổng hợp)
+## 5. Hướng dẫn cài đặt và chạy Demo
 
-Khi chạy toàn hệ thống trên 1 máy, mở **3 Terminal riêng biệt** và làm theo `README.md` bên trong từng thư mục:
+**Yêu cầu môi trường:** Docker Desktop (chạy PostgreSQL 17 và MySQL 8), Python 3.12+, Node.js 18+ (có `npm` và `pnpm`).
 
-1. **Terminal 1:** `cd academic-service` $\rightarrow$ bật DB (nếu có) & chạy server tại `http://localhost:8000`
-2. **Terminal 2:** `cd finance-service` $\rightarrow$ bật DB (nếu có) & chạy server tại `http://localhost:8001`
-3. **Terminal 3:** `cd portal-ui` $\rightarrow$ chạy web tại `http://localhost:5173`
+### Bước 1: Clone mã nguồn
+
+```powershell
+git clone https://github.com/quang01112006/system-integration-group-1.git
+cd system-integration-group-1
+```
+
+### Bước 2: Khởi chạy PostgreSQL và Academic Service (`:8000`) — Terminal 1
+
+```powershell
+cd academic-service
+Copy-Item .env.example .env
+docker compose up -d --wait
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+### Bước 3: Khởi chạy MySQL và Finance Service (`:8001`) — Terminal 2
+
+_(Nếu máy chưa có MySQL ở cổng `:3306`, chạy lệnh Docker dưới đây trước; nếu đã có MySQL local thì bỏ qua lệnh `docker run` và chỉnh `.env` theo tài khoản MySQL trên máy)._
+
+```powershell
+docker run -d --name si-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root -v si-mysql-data:/var/lib/mysql mysql:8
+cd finance-service
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+### Bước 4: Khởi chạy Portal UI (`:5173`) — Terminal 3
+
+```powershell
+cd portal-ui
+Copy-Item .env.example .env
+pnpm install
+pnpm dev
+```
+
+Truy cập **http://localhost:5173** trên trình duyệt để sử dụng Portal, hoặc import 2 file trong thư mục `postman/` vào Postman để chạy bộ kiểm thử API.
