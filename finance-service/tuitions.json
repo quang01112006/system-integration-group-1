@@ -1,0 +1,114 @@
+[
+  {
+    "studentId": "B24DCCC001",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC002",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC003",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 15000000,
+    "remainingDebt": 0,
+    "paymentStatus": "DA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC004",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC005",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC006",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 15000000,
+    "remainingDebt": 0,
+    "paymentStatus": "DA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC007",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC008",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC009",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 15000000,
+    "remainingDebt": 0,
+    "paymentStatus": "DA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC010",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC011",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC012",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 15000000,
+    "remainingDebt": 0,
+    "paymentStatus": "DA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC013",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  },
+  {
+    "studentId": "B24DCCC014",
+    "semester": "2026-1",
+    "totalFee": 15000000,
+    "paidAmount": 10000000,
+    "remainingDebt": 5000000,
+    "paymentStatus": "CHUA_HOAN_THANH"
+  }
+]
